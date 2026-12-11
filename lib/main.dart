@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -168,7 +169,10 @@ class _CallHomeState extends State<CallHome> {
   }
 
   Future<void> _endCall() async {
-    await _localStream?.getTracks().forEach((track) => track.stop());
+    final tracks = _localStream?.getTracks() ?? <MediaStreamTrack>[];
+    for (final track in tracks) {
+      track.stop();
+    }
     await _localStream?.dispose();
     await _peer?.close();
     _localStream = null;
@@ -201,7 +205,7 @@ class _CallHomeState extends State<CallHome> {
   @override
   void dispose() {
     _codeController.dispose();
-    _endCall();
+    unawaited(_endCall());
     super.dispose();
   }
 
