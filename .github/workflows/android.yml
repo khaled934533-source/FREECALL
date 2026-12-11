@@ -32,6 +32,18 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Raise flutter_webrtc compile SDK
+        shell: bash
+        run: |
+          PLUGIN_GRADLE="$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/flutter_webrtc-*/android/build.gradle' -print -quit)"
+          if [ -z "$PLUGIN_GRADLE" ]; then
+            echo "flutter_webrtc Android Gradle file was not found"
+            exit 1
+          fi
+          echo "Patching $PLUGIN_GRADLE"
+          sed -i -E 's/(compileSdkVersion|compileSdk)[[:space:]]+31/\1 35/g' "$PLUGIN_GRADLE"
+          grep -nE 'compileSdkVersion|compileSdk' "$PLUGIN_GRADLE"
+
       - name: Analyze
         run: flutter analyze
 
