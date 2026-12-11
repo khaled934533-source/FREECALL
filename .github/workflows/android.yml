@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'lib/**'
+      - 'test/**'
       - 'pubspec.yaml'
       - 'android/**'
       - '.github/workflows/android.yml'
