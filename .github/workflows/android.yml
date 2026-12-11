@@ -35,13 +35,23 @@ jobs:
       - name: Raise flutter_webrtc compile SDK
         shell: bash
         run: |
-          PLUGIN_GRADLE="$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/flutter_webrtc-*/android/build.gradle' -print -quit)"
-          if [ -z "$PLUGIN_GRADLE" ]; then
-            echo "flutter_webrtc Android Gradle file was not found"
+          PLUGIN_DIR="$(find "$HOME/.pub-cache/hosted/pub.dev" -maxdepth 1 -type d -name 'flutter_webrtc-*' -print -quit)"
+          if [ -z "$PLUGIN_DIR" ] || [ ! -f "$PLUGIN_DIR/android/build.gradle" ]; then
+            echo "flutter_webrtc root Android build.gradle was not found"
+            find "$HOME/.pub-cache/hosted/pub.dev" -maxdepth 3 -path '*/flutter_webrtc*/android/build.gradle' -print
             exit 1
           fi
-          echo "Patching $PLUGIN_GRADLE"
-          sed -i -E 's/(compileSdkVersion|compileSdk)[[:space:]]+31/\1 35/g' "$PLUGIN_GRADLE"
+
+          PLUGIN_GRADLE="$PLUGIN_DIR/android/build.gradle"
+          echo "Patching package Gradle file: $PLUGIN_GRADLE"
+          grep -nE 'compileSdkVersion|compileSdk' "$PLUGIN_GRADLE" || true
+          sed -i -E 's/(compileSdkVersion|compileSdk)[[:space:]]*=?[[:space:]]*[0-9]+/\1 35/' "$PLUGIN_GRADLE"
+
+          if ! grep -Eq '(compileSdkVersion|compileSdk)[[:space:]]+35' "$PLUGIN_GRADLE"; then
+            echo "Could not set flutter_webrtc compileSdk to 35"
+            cat "$PLUGIN_GRADLE"
+            exit 1
+          fi
           grep -nE 'compileSdkVersion|compileSdk' "$PLUGIN_GRADLE"
 
       - name: Analyze
