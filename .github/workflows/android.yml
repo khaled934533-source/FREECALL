@@ -4,7 +4,9 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'FREECALL.zip'
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'android/**'
       - '.github/workflows/android.yml'
 
 permissions:
@@ -17,18 +19,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract Flutter project
-        run: |
-          test -f FREECALL.zip
-          unzip -q FREECALL.zip -d extracted
-          test -f extracted/FREECALL/pubspec.yaml
-          cp -a extracted/FREECALL/. .
-
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+
+      - name: Generate Android project files
+        run: flutter create --platforms=android --project-name freecall --org com.freecall .
 
       - name: Install dependencies
         run: flutter pub get
