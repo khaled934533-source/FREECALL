@@ -1,0 +1,19 @@
+{
+  "name": "freecall-signaling-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Temporary self-hosted signaling server for FREECALL",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1",
+    "helmet": "^8.1.0"
+  }
+}
